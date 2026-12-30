@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Releases · LDS Firmware</title>
+<meta name="description" content="Firmware para estaciones de monitoreo de lagos: muestrea parámetros de calidad de agua y meteorológicos, los guarda y los envía.">
+<meta name="theme-color" content="#060d14">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="graficos.js" defer></script>
+</head>
+<body>
+<nav aria-label="Principal"><a href="index.html">qué ofrece</a><a href="releases.html" aria-current="page">releases</a></nav>
+<header>
+<a class="marca" href="index.html" aria-label="LDS Firmware, inicio"><svg viewBox="0 0 48 60" aria-hidden="true"><path d="M2 13q11-12 22 0t22 0"/><path d="M24 13v36" style="stroke-width:2"/><circle cx="24" cy="27" r="4"/><circle cx="24" cy="40" r="4"/><circle cx="24" cy="53" r="4"/></svg><span>LDS<br>firmware</span></a>
+<h1>Releases</h1>
+</header>
+<canvas id="agua" aria-hidden="true"></canvas>
+<main>
+<section id="v1.2.4"><div><h2>v1.2.4 <span class="actual">actual</span></h2><p><time datetime="2026-12-30">2026-12-30</time></p></div><div class="notas"><ul>
+<li><strong>Watchdog</strong> que supervisa las tareas de medición, guardado y comunicación, también mientras el equipo duerme.</li>
+<li>Envío de datos y diagnóstico por <strong>FTP</strong>.</li>
+<li>Control del <strong>limpiador</strong> de sensores.</li>
+<li>Pruebas automáticas sobre la placa real.</li>
+</ul>
+</div></section>
+<section id="v1.2.3"><div><h2>v1.2.3</h2><p><time datetime="2026-11-11">2026-11-11</time></p></div><div class="notas"><ul>
+<li>Registros de la SD con <strong>CRC32</strong>, para detectar datos truncados o corruptos.</li>
+<li>Correcciones en el control remoto.</li>
+</ul>
+</div></section>
+<section id="v1.2.2"><div><h2>v1.2.2</h2><p><time datetime="2026-11-03">2026-11-03</time></p></div><div class="notas"><ul>
+<li><strong>Bootloader A/B</strong> por USB, con vuelta atrás automática.</li>
+<li>Actualización del firmware desde la tarjeta SD.</li>
+<li>Primeras pruebas automáticas de los puertos de sensores y las tareas.</li>
+</ul>
+</div></section>
+<section id="v1.2.1"><div><h2>v1.2.1</h2><p><time datetime="2026-10-20">2026-10-20</time></p></div><div class="notas"><ul>
+<li>Sensores nuevos: <strong>conductividad con temperatura</strong> y <strong>pH con temperatura</strong>.</li>
+<li>Mejoras en viento, radiación y humedad, temperatura y presión.</li>
+<li>El equipo puede seguir funcionando si falla la SD.</li>
+</ul>
+</div></section>
+<section id="v1.2.0"><div><h2>v1.2.0</h2><p><time datetime="2026-08-12">2026-08-12</time></p></div><div class="notas"><ul>
+<li>Medición, guardado y envío del <strong>consumo</strong> de la estación.</li>
+<li>Comandos para la baliza, la hora y la prueba de cada puerto.</li>
+<li>pH promediado para reducir el ruido.</li>
+</ul>
+</div></section>
+<section id="v1.1"><div><h2>v1.1</h2><p><time datetime="2026-04-23">2026-04-23</time></p></div><div class="notas"><ul>
+<li>Sensores nuevos: <strong>pH</strong>, <strong>nivel de agua</strong> y <strong>conductividad</strong>.</li>
+<li>MQTT reintenta solo los tópicos que fallaron.</li>
+<li>El control remoto se cierra después de 5 intentos de conexión fallidos.</li>
+</ul>
+</div></section>
+<section id="v1.0"><div><h2>v1.0</h2><p><time datetime="2026-02-18">2026-02-18</time></p></div><div class="notas"><p>Primera versión: medición, guardado en SD, envío por MQTT y comandos remotos.</p>
+</div></section>
+
+</main>
+<footer>LDS Firmware · hecho con <a href="https://blood-lang.org/">Blood</a></footer>
+</body>
+</html>

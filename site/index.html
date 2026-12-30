@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LDS Firmware</title>
+<meta name="description" content="Firmware para estaciones de monitoreo de lagos: muestrea parámetros de calidad de agua y meteorológicos, los guarda y los envía.">
+<meta name="theme-color" content="#060d14">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="graficos.js" defer></script>
+</head>
+<body>
+<nav aria-label="Principal"><a href="index.html" aria-current="page">qué ofrece</a><a href="releases.html">releases</a></nav>
+<header>
+<a class="marca" href="index.html" aria-label="LDS Firmware, inicio"><svg viewBox="0 0 48 60" aria-hidden="true"><path d="M2 13q11-12 22 0t22 0"/><path d="M24 13v36" style="stroke-width:2"/><circle cx="24" cy="27" r="4"/><circle cx="24" cy="40" r="4"/><circle cx="24" cy="53" r="4"/></svg><span>LDS<br>firmware</span></a>
+<p>firmware para <strong>estaciones de monitoreo</strong> de lagos.<br>
+<strong>muestrea</strong> parámetros de calidad de agua y meteorológicos, <strong>guarda</strong> cada registro y lo <strong>envía</strong> solo.<br>
+si una tarea se cuelga, <strong>se recupera</strong> con un reinicio automático.</p>
+<a class="version" href="releases.html">última versión: v1.2.4 <span>2026-12-30</span></a>
+</header>
+<canvas id="agua" aria-hidden="true"></canvas>
+<main>
+<section><div><h2>muestrea</h2><p>Parámetros de calidad de agua, meteorológicos y de energía, con un muestreo cada 10 minutos.</p>
+</div><div><div class="grafico" data-grafico="perfil"></div><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>calidad del agua</td>
+<td>pH, conductividad, clorofila y ficocianina</td>
+</tr>
+<tr>
+<td>estado del lago</td>
+<td>nivel y temperatura con cadena de termistores</td>
+</tr>
+<tr>
+<td>meteorología</td>
+<td>viento, radiación, humedad, temperatura y presión</td>
+</tr>
+<tr>
+<td>energía</td>
+<td>tensiones y consumos de la propia estación</td>
+</tr>
+<tr>
+<td>mantenimiento</td>
+<td>control del limpiador de sensores y de la baliza</td>
+</tr>
+</tbody>
+</table>
+</div></section>
+<section><div><h2>guarda</h2><p>Primero a la tarjeta SD, después a la red. Quedarse sin señal no es perder datos.</p>
+</div><div><div class="grafico" data-grafico="registro"></div><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>registros verificados</td>
+<td>cada uno lleva número de secuencia y CRC32</td>
+</tr>
+<tr>
+<td>datos corruptos</td>
+<td>se detectan antes de publicarlos</td>
+</tr>
+<tr>
+<td>envíos pendientes</td>
+<td>quedan en la SD y salen en el próximo ciclo</td>
+</tr>
+<tr>
+<td>falla de la SD</td>
+<td>conserva una copia en RAM para seguir enviando</td>
+</tr>
+</tbody>
+</table>
+</div></section>
+<section><div><h2>envía</h2><p>Por red celular, con el protocolo que use tu servidor.</p>
+</div><div><div class="grafico" data-grafico="envio"></div><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MQTT</td>
+<td>reintenta solo los tópicos que fallaron</td>
+</tr>
+<tr>
+<td>FTP</td>
+<td>sube los datos juntos, con un registro de cada sesión</td>
+</tr>
+<tr>
+<td>modo dual</td>
+<td>usa MQTT y pasa a FTP si se acumulan pendientes</td>
+</tr>
+<tr>
+<td>hora</td>
+<td>sincroniza el reloj por NTP</td>
+</tr>
+</tbody>
+</table>
+</div></section>
+<section><div><h2>se recupera</h2><p>Pensado para equipos que trabajan sin nadie al lado.</p>
+</div><div><div class="grafico" data-grafico="watchdog"></div><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>watchdog</td>
+<td>supervisa cada tarea y reinicia si una se cuelga</td>
+</tr>
+<tr>
+<td>diagnóstico</td>
+<td>después de un reinicio, informa la causa</td>
+</tr>
+<tr>
+<td>bajo consumo</td>
+<td>duerme entre mediciones</td>
+</tr>
+</tbody>
+</table>
+</div></section>
+<section><div><h2>se actualiza</h2><p>Dos copias del firmware: la nueva se prueba, la estable queda de respaldo.</p>
+</div><div><div class="grafico" data-grafico="slots"></div><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>por USB</td>
+<td>sin programador, desde Linux o Windows</td>
+</tr>
+<tr>
+<td>desde la SD</td>
+<td>valida la imagen antes de escribirla</td>
+</tr>
+<tr>
+<td>vuelta atrás</td>
+<td>si la versión nueva no arranca, vuelve a la anterior</td>
+</tr>
+<tr>
+<td>consola</td>
+<td>comandos por USB para probar sensores, SD y módem</td>
+</tr>
+</tbody>
+</table>
+</div></section>
+
+</main>
+<footer>LDS Firmware · hecho con <a href="https://blood-lang.org/">Blood</a></footer>
+</body>
+</html>

@@ -1,0 +1,149 @@
+namespace hello
+
+/// Una sección de "qué ofrece": título, bajada, gráfico de `static/graficos.js` (o vacío) y detalle.
+struct Seccion { titulo: str, bajada: str, grafico: str, detalle: str }
+
+/// Un release: versión, fecha (AAAA-MM-DD) y notas en Markdown.
+struct Release { version: str, fecha: str, notas: str }
+
+fn escapar(s: str) -> str {
+    s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+}
+
+fn sin_prefijo(linea: str, prefijo: str) -> str {
+    linea.replace(prefijo, "").trim()
+}
+
+fn leer_seccion(texto: str) -> Seccion {
+    let s = Seccion { titulo: "", bajada: "", grafico: "", detalle: "" }
+    let en_detalle = false
+    for linea in texto.lines() {
+        if en_detalle {
+            s.detalle.push(linea)
+            s.detalle.push("\n")
+        } else if linea.trim() == "---" {
+            en_detalle = true
+        } else if s.titulo.is_empty() && linea.starts_with("# ") {
+            s.titulo = sin_prefijo(linea, "# ")
+        } else if linea.starts_with("grafico:") {
+            s.grafico = sin_prefijo(linea, "grafico:")
+        } else {
+            s.bajada.push(linea)
+            s.bajada.push("\n")
+        }
+    }
+    s
+}
+
+fn leer_release(texto: str) -> Release {
+    let r = Release { version: "", fecha: "", notas: "" }
+    for linea in texto.lines() {
+        if r.version.is_empty() && linea.starts_with("# ") {
+            r.version = sin_prefijo(linea, "# ")
+        } else if r.fecha.is_empty() && linea.starts_with("fecha:") {
+            r.fecha = sin_prefijo(linea, "fecha:")
+        } else {
+            r.notas.push(linea)
+            r.notas.push("\n")
+        }
+    }
+    r
+}
+
+fn html_seccion(s: Seccion) -> str {
+    let titulo = escapar(s.titulo)
+    let bajada = md.to_html(s.bajada)
+    let detalle = md.to_html(s.detalle)
+    let nombre = escapar(s.grafico)
+    let grafico = if nombre.is_empty() { "" } else { "<div class=\"grafico\" data-grafico=\"$nombre\"></div>" }
+    "<section><div><h2>$titulo</h2>$bajada</div><div>$grafico$detalle</div></section>\n"
+}
+
+fn html_release(r: Release, actual: bool) -> str {
+    let version = escapar(r.version)
+    let fecha = escapar(r.fecha)
+    let notas = md.to_html(r.notas)
+    let sello = if actual { " <span class=\"actual\">actual</span>" } else { "" }
+    "<section id=\"$version\"><div><h2>$version$sello</h2><p><time datetime=\"$fecha\">$fecha</time></p></div><div class=\"notas\">$notas</div></section>\n"
+}
+
+fn html_nav(en_releases: bool) -> str {
+    let a = if en_releases { "" } else { " aria-current=\"page\"" }
+    let b = if en_releases { " aria-current=\"page\"" } else { "" }
+    "<a href=\"index.html\"$a>qué ofrece</a><a href=\"releases.html\"$b>releases</a>"
+}
+
+fn armar(plantilla: str, titulo: str, nav: str, cabecera: str, contenido: str) -> str {
+    plantilla.replace("{{titulo}}", titulo).replace("{{nav}}", nav).replace("{{cabecera}}", cabecera).replace("{{contenido}}", contenido)
+}
+
+/// Rutas de los `.md` de una carpeta, ordenadas por nombre.
+fn listar_md(carpeta: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let rutas: Vec<str> = []
+    for e in std.sys.Fs.list(carpeta)? {
+        if e.name.ends_with(".md") { rutas.push(std.path.join(carpeta, e.name)) }
+    }
+    rutas.sort()
+    rutas
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        let plantilla = std.sys.Fs.read_text("static/pagina.html")?
+
+        let secciones = ""
+        for ruta in listar_md("content/ofrece")? {
+            secciones.push(html_seccion(leer_seccion(std.sys.Fs.read_text(ruta)?)))
+        }
+
+        let releases: Vec<Release> = []
+        for ruta in listar_md("content/releases")? {
+            releases.push(leer_release(std.sys.Fs.read_text(ruta)?))
+        }
+        // El más nuevo primero.
+        releases.sort_by { (a: Release, b: Release) -> std.Ordering => b.fecha.cmp(a.fecha) }
+
+        // Cada renglón del inicio se respeta como renglón aparte.
+        let cabecera = md.to_html(std.sys.Fs.read_text("content/inicio.md")?.trim().replace("\n", "  \n"))
+        let historial = ""
+        for i in 0..releases.len() {
+            historial.push(html_release(releases[i], i == 0))
+        }
+        if releases.len() > 0 {
+            let version = escapar(releases[0].version)
+            let fecha = escapar(releases[0].fecha)
+            cabecera.push("<a class=\"version\" href=\"releases.html\">última versión: $version <span>$fecha</span></a>")
+        }
+
+        std.sys.Fs.make_dir_all("site")?
+        std.sys.write_text("site/index.html", armar(plantilla, "LDS Firmware", html_nav(false), cabecera, secciones))?
+        std.sys.write_text("site/releases.html", armar(plantilla, "Releases · LDS Firmware", html_nav(true), "<h1>Releases</h1>", historial))?
+        for nombre in ["style.css", "favicon.svg", "graficos.js", "archivo.woff2", "jetbrainsmono.woff2"] {
+            std.sys.Fs.write("site/$nombre", std.sys.Fs.read("static/$nombre")?)?
+        }
+        let n = releases.len()
+        std.sys.Stdio.write_out("listo: site/index.html y site/releases.html ($n releases)\n")?
+    }
+}
+
+test "lee un release" {
+    let r = leer_release("# v1.2.4\nfecha: 2026-12-30\n\n- algo\n")
+    assert r.version == "v1.2.4"
+    assert r.fecha == "2026-12-30"
+    assert r.notas.trim() == "- algo"
+}
+
+test "separa la bajada del detalle" {
+    let s = leer_seccion("# mide\n\nAgua.\n\ngrafico: perfil\n\n---\n\n- pH\n")
+    assert s.titulo == "mide"
+    assert s.bajada.trim() == "Agua."
+    assert s.detalle.trim() == "- pH"
+    assert s.grafico == "perfil"
+    assert html_seccion(s).contains("data-grafico=\"perfil\"")
+}
+
+test "escapa el título y marca la versión actual" {
+    let r = Release { version: "v<1>", fecha: "2026-01-01", notas: "" }
+    assert html_release(r, true).contains("v&lt;1&gt; <span class=\"actual\">")
+    assert !html_release(r, false).contains("class=\"actual\"")
+}

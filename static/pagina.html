@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{titulo}}</title>
+<meta name="description" content="Firmware para estaciones de monitoreo de lagos: muestrea parámetros de calidad de agua y meteorológicos, los guarda y los envía.">
+<meta name="theme-color" content="#060d14">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="graficos.js" defer></script>
+</head>
+<body>
+<nav aria-label="Principal">{{nav}}</nav>
+<header>
+<a class="marca" href="index.html" aria-label="LDS Firmware, inicio"><svg viewBox="0 0 48 60" aria-hidden="true"><path d="M2 13q11-12 22 0t22 0"/><path d="M24 13v36" style="stroke-width:2"/><circle cx="24" cy="27" r="4"/><circle cx="24" cy="40" r="4"/><circle cx="24" cy="53" r="4"/></svg><span>LDS<br>firmware</span></a>
+{{cabecera}}
+</header>
+<canvas id="agua" aria-hidden="true"></canvas>
+<main>
+{{contenido}}
+</main>
+<footer>LDS Firmware · hecho con <a href="https://blood-lang.org/">Blood</a></footer>
+</body>
+</html>
